@@ -7207,7 +7207,7 @@ if('serviceWorker' in navigator){
     if(!isRealHost) return;
 
     const swCode = `
-const CACHE = 'tended-pro-v46';
+const CACHE = 'tended-pro-v47';
 const APP_SHELL = [
   'https://flougher.github.io/tended-pro/',
   'https://flougher.github.io/tended-pro/index.html',
@@ -15533,6 +15533,7 @@ function renderLegalFin(){
     'lf-deed':  'Review home deed — consider adding co-owner or placing in trust',
     'lf-safe':  'Locate safe deposit box and confirm authorized access',
     'lf-debts': 'Inventory all debts: mortgage, credit cards, loans',
+    'lf-digit': 'Inventory digital accounts and passwords — banking, email, subscriptions (use a password manager or sealed envelope with trusted person)',
     'lf-mcare': 'Confirm Medicare Parts A, B, D enrollment and supplement coverage',
     'lf-ltc':   'Locate long-term care insurance policy — read benefit triggers carefully',
     'lf-va':    'Check VA benefits eligibility if veteran (Aid & Attendance benefit)',
@@ -15545,6 +15546,8 @@ function renderLegalFin(){
     'lf-spend': 'Understand Medicaid spend-down rules — consult elder law attorney',
     'lf-pool':  'Research pooled or special needs trust for Medicaid planning',
     'lf-bridg': 'Understand bridge loans or annuities for facility cost transitions',
+    'lf-pccon': 'If paying a family member as caregiver, create a formal personal care contract — required for Medicaid compliance (without it, payments look like gifts and trigger look-back penalties)',
+    'lf-funer': 'Consider pre-paying funeral and burial costs — Medicaid-exempt asset, reduces countable assets for eligibility',
     'lf-eldry': 'Hire elder law attorney — complete all legal documents in one appointment',
     'lf-cpa':   'Consult CPA or financial planner with elder care experience',
     'lf-mplnr': 'Engage a Medicaid planner if facility care is foreseeable',
@@ -15554,10 +15557,10 @@ function renderLegalFin(){
   const TABS = [
     { label:'📋 Legal Docs',   keys:['lf-poa','lf-hpoa','lf-lwill','lf-polst','lf-will','lf-trust','lf-guard'],
       tip:'<strong>⚠️ Act now.</strong> Legal documents MUST be completed while your loved one has legal capacity. If capacity is lost, a court must appoint a guardian — expensive, slow, and stressful.' },
-    { label:'💰 Finances',    keys:['lf-accts','lf-bene','lf-auto','lf-deed','lf-safe','lf-debts'], tip:null },
+    { label:'💰 Finances',    keys:['lf-accts','lf-bene','lf-auto','lf-deed','lf-safe','lf-debts','lf-digit'], tip:null },
     { label:'🏥 Benefits',    keys:['lf-mcare','lf-ltc','lf-va','lf-ssdi','lf-medi','lf-life'],
       tip:'<strong>💡 VA Aid & Attendance</strong> can pay $1,000–$2,700/month toward care for eligible veterans and surviving spouses. Many families never know it exists.' },
-    { label:'🏠 Care Costs',  keys:['lf-hcost','lf-adcst','lf-alcst','lf-spend','lf-pool','lf-bridg'],
+    { label:'🏠 Care Costs',  keys:['lf-hcost','lf-adcst','lf-alcst','lf-spend','lf-pool','lf-bridg','lf-pccon','lf-funer'],
       tip:'<strong>💡 Medicaid planning:</strong> Asset transfers within 5 years of a Medicaid application trigger a penalty period. Planning 5+ years ahead dramatically expands your options.' },
     { label:'📞 Contacts',   keys:['lf-eldry','lf-cpa','lf-mplnr','lf-gcm','lf-aaa'],
       tip:'<strong>💡 Elder law attorney</strong> is the single highest-value professional for dementia families. One appointment can save tens of thousands of dollars.' }
