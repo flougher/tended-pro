@@ -1697,6 +1697,9 @@ body {
   <!-- Caregiver Check-In nudge — persistent, always visible -->
   <div id="dash-checkin-nudge" style="display:none;margin-bottom:16px"></div>
 
+  <!-- Last report nudge (7+ days since last save) -->
+  <div id="dash-report-nudge" style="display:none;margin-bottom:16px"></div>
+
   <!-- Getting Started card — shown to new users, dismissed via localStorage -->
   <div id="getting-started-card" style="display:none;background:linear-gradient(135deg,#E8F5F3,#F0FAF9);border:2px solid #0C7A6E;border-radius:var(--r-lg);padding:16px 18px;margin-bottom:16px">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px">
@@ -7217,7 +7220,7 @@ if('serviceWorker' in navigator){
     if(!isRealHost) return;
 
     const swCode = `
-const CACHE = 'tended-pro-v51';
+const CACHE = 'tended-pro-v52';
 const APP_SHELL = [
   'https://flougher.github.io/tended-pro/',
   'https://flougher.github.io/tended-pro/index.html',
@@ -8012,6 +8015,26 @@ function renderOnboardingNudges(){
       </div>`;
     } else {
       fHost.style.display = 'none';
+    }
+  }
+
+  // ── Last report nudge (7+ days since last save) ───────────────────────
+  const rptHost = document.getElementById('dash-report-nudge');
+  if(rptHost){
+    const last = D.lastReportDate ? new Date(D.lastReportDate) : null;
+    const daysSince = last ? Math.floor((Date.now()-last.getTime())/86400000) : null;
+    if(daysSince !== null && daysSince >= 7){
+      rptHost.style.display = 'block';
+      rptHost.innerHTML = `<div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:var(--r-lg);padding:11px 15px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="navTo('report')">
+        <span style="font-size:1.2rem;flex-shrink:0">📋</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.84rem;color:var(--navy)">Last report: ${daysSince} day${daysSince===1?'':'s'} ago</div>
+          <div style="font-size:.74rem;color:#6B7280;margin-top:1px">Tap to generate a new one</div>
+        </div>
+        <span style="font-size:.85rem;color:var(--slate-mid);font-weight:700;flex-shrink:0">→</span>
+      </div>`;
+    } else {
+      rptHost.style.display = 'none';
     }
   }
 }
@@ -10483,6 +10506,7 @@ function printReport(){
 
         var fn=patName.replace(/\s+/g,'-')+'-'+monthVal+'-Report.pdf';
         doc.save(fn);
+        try{ D.lastReportDate = new Date().toISOString(); save(); } catch(e){}
         toast('PDF saved — check your Downloads folder','var(--given)');
         return;
       } catch(pdfErr){
@@ -10509,6 +10533,7 @@ function printReport(){
       a.href=url;a.download=patName2.replace(/\s+/g,'-')+'-'+month2+'-Report.html';
       document.body.appendChild(a);a.click();document.body.removeChild(a);
       setTimeout(function(){URL.revokeObjectURL(url);},2000);
+      try{ D.lastReportDate = new Date().toISOString(); save(); } catch(e){}
       toast('Report downloaded — open file and use browser Print to save as PDF','var(--given)');
     } catch(e2){
       // Last resort: window.print()
