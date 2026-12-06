@@ -6856,6 +6856,30 @@ function printMAR(){
       <div id="slp-naps"></div>
     </div>
     <!-- Quality & notes -->
+    <div class="form-row">
+      <div class="fg"><label>Night Wakings</label>
+        <select id="slp-wakings" style="border:1.5px solid var(--border);border-radius:var(--r);padding:9px 12px;font-family:var(--font-body);font-size:.9rem;background:white;width:100%">
+          <option value="">— Not recorded —</option>
+          <option>0</option>
+          <option>1–2</option>
+          <option>3–4</option>
+          <option>5+</option>
+        </select>
+      </div>
+      <div class="fg"><label>Waking Reason</label>
+        <select id="slp-waking-reason" style="border:1.5px solid var(--border);border-radius:var(--r);padding:9px 12px;font-family:var(--font-body);font-size:.9rem;background:white;width:100%">
+          <option value="">— Not recorded —</option>
+          <option>Bathroom / toileting</option>
+          <option>Confused / disoriented</option>
+          <option>Agitated / restless</option>
+          <option>Pain or discomfort</option>
+          <option>Wandering</option>
+          <option>Noise / environment</option>
+          <option>Unknown</option>
+          <option>Other (see notes)</option>
+        </select>
+      </div>
+    </div>
     <div class="fg"><label>Sleep Quality</label>
       <select id="slp-quality" style="border:1.5px solid var(--border);border-radius:var(--r);padding:9px 12px;font-family:var(--font-body);font-size:.9rem;background:white;width:100%">
         <option value="">— Not assessed —</option>
@@ -7220,7 +7244,7 @@ if('serviceWorker' in navigator){
     if(!isRealHost) return;
 
     const swCode = `
-const CACHE = 'tended-pro-v52';
+const CACHE = 'tended-pro-v53';
 const APP_SHELL = [
   'https://flougher.github.io/tended-pro/',
   'https://flougher.github.io/tended-pro/index.html',
@@ -10369,13 +10393,14 @@ function generateDoctorSummaryPDF(){
     txt('SLEEP LOG  (Last '+sleepPdf.length+' entr'+(sleepPdf.length===1?'y':'ies')+')', 10, true, [12,27,51]); y+=1; hline(200);
     var slpCols = [
       {label:'Date',      x:0  },
-      {label:'Bedtime',   x:26 },
-      {label:'Wake',      x:48 },
-      {label:'Night Hrs', x:70 },
-      {label:'Naps',      x:92 },
-      {label:'Nap Hrs',   x:108},
-      {label:'Quality',   x:130},
-      {label:'Notes',     x:154}
+      {label:'Bedtime',   x:24 },
+      {label:'Wake',      x:46 },
+      {label:'Night Hrs', x:66 },
+      {label:'Wakings',   x:84 },
+      {label:'Reason',    x:100},
+      {label:'Naps/Hrs',  x:138},
+      {label:'Quality',   x:158},
+      {label:'Notes',     x:176}
     ];
     doc.setFontSize(7); doc.setFont('helvetica','bold'); doc.setTextColor(44,62,80);
     slpCols.forEach(function(c){ doc.text(c.label, ml+c.x, y); });
@@ -10396,11 +10421,14 @@ function generateDoctorSummaryPDF(){
       doc.setTextColor(nightFlag ? 192 : 44, nightFlag ? 57 : 62, nightFlag ? 43 : 80);
       doc.text(nhTxt, ml+slpCols[3].x, y);
       doc.setTextColor(44,62,80);
-      doc.text(String((e.naps||[]).length||0), ml+slpCols[4].x, y);
-      doc.text(totalNapHrs ? totalNapHrs+'h' : '—', ml+slpCols[5].x, y);
-      doc.text(e.quality||'—', ml+slpCols[6].x, y);
-      var notesTxt = (e.notes||'').substring(0,38);
-      doc.text(notesTxt, ml+slpCols[7].x, y);
+      doc.text(e.wakings||'—', ml+slpCols[4].x, y);
+      var reasonTxt = (e.wakingReason||'—').substring(0,18);
+      doc.text(reasonTxt, ml+slpCols[5].x, y);
+      var napSummary = (e.naps||[]).length ? (e.naps||[]).length+'x '+(totalNapHrs ? totalNapHrs+'h' : '') : '—';
+      doc.text(napSummary, ml+slpCols[6].x, y);
+      doc.text(e.quality||'—', ml+slpCols[7].x, y);
+      var notesTxt = (e.notes||'').substring(0,20);
+      doc.text(notesTxt, ml+slpCols[8].x, y);
       y+=4;
     });
     y+=1;
@@ -13245,8 +13273,10 @@ function saveSleep(){
     wakeTime:  wake,
     nightHours,
     naps,
-    quality:   document.getElementById('slp-quality')?.value  || '',
-    notes:     document.getElementById('slp-notes')?.value.trim() || ''
+    wakings:      document.getElementById('slp-wakings')?.value       || '',
+    wakingReason: document.getElementById('slp-waking-reason')?.value || '',
+    quality:      document.getElementById('slp-quality')?.value       || '',
+    notes:        document.getElementById('slp-notes')?.value.trim()  || ''
   };
 
   if(_editSleepId !== null){
@@ -13266,6 +13296,8 @@ function saveSleep(){
     const el = document.getElementById(id); if(el) el.value = '';
   });
   const qEl = document.getElementById('slp-quality'); if(qEl) qEl.value = '';
+  const wkEl = document.getElementById('slp-wakings'); if(wkEl) wkEl.value = '';
+  const wrEl = document.getElementById('slp-waking-reason'); if(wrEl) wrEl.value = '';
   const napDivR = document.getElementById('slp-naps'); if(napDivR) napDivR.innerHTML = '';
   const calcEl = document.getElementById('slp-night-calc'); if(calcEl) calcEl.textContent = '';
   _napCount = 0;
@@ -13281,8 +13313,10 @@ function editSleep(id){
   set('slp-patient', e.patientId||'');
   set('slp-bed',     e.bedtime||'');
   set('slp-wake',    e.wakeTime||'');
-  set('slp-quality', e.quality||'');
-  set('slp-notes',   e.notes||'');
+  set('slp-wakings',      e.wakings||'');
+  set('slp-waking-reason', e.wakingReason||'');
+  set('slp-quality',      e.quality||'');
+  set('slp-notes',        e.notes||'');
   updateNightCalc();
   const napDiv = document.getElementById('slp-naps');
   if(napDiv){ napDiv.innerHTML = ''; _napCount = 0; }
@@ -13379,6 +13413,7 @@ function renderSleep(){
           <div style="font-family:var(--font-mono);font-size:.88rem;font-weight:600">${napLabel}</div>
         </div>` : ''}
       </div>
+      ${(e.wakings || e.wakingReason) ? `<div style="font-size:.78rem;color:var(--slate-mid);margin-bottom:${e.notes?'4px':'0'}">🌙 Wakings: <strong>${e.wakings||'—'}</strong>${e.wakingReason ? ` · ${e.wakingReason}` : ''}</div>` : ''}
       ${e.notes ? `<div style="font-size:.78rem;color:var(--slate-mid);font-style:italic">📝 ${e.notes}</div>` : ''}
     </div>`;
   }).join('');
