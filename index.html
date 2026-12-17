@@ -3308,7 +3308,9 @@ body {
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-painad" checked onchange="renderReport()"> 🧠 PAINAD Assessments</label>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-toileting" checked onchange="renderReport()"> 🚻 Toileting</label>
         <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-comms" checked onchange="renderReport()"> 📞 Family Log</label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-careplan" checked onchange="renderReport()"> 📌 Care Plan</label>        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-shiftnotes" checked onchange="renderReport()"> 📝 Care Notes</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-careplan" checked onchange="renderReport()"> 📌 Care Plan</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-shiftnotes" checked onchange="renderReport()"> 📝 Care Notes</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rpt-sleep" checked onchange="renderReport()"> 😴 Sleep Log</label>
       </div>
     </div>
   </div>
@@ -7244,7 +7246,7 @@ if('serviceWorker' in navigator){
     if(!isRealHost) return;
 
     const swCode = `
-const CACHE = 'tended-pro-v53';
+const CACHE = 'tended-pro-v54';
 const APP_SHELL = [
   'https://flougher.github.io/tended-pro/',
   'https://flougher.github.io/tended-pro/index.html',
@@ -10100,6 +10102,42 @@ function renderReport(){
     </div>`;
   }
 
+  // Sleep Log
+  if(check('rpt-sleep')){
+    const sleepMonth = (D.sleep||[])
+      .filter(e => (!patientId || String(e.patientId)===String(patientId)) && inMonth(e.date))
+      .sort((a,b)=>a.date.localeCompare(b.date));
+    if(sleepMonth.length){
+      const avgNight = sleepMonth.filter(e=>e.nightHours!=null).length
+        ? Math.round(sleepMonth.filter(e=>e.nightHours!=null).reduce((s,e)=>s+(e.nightHours||0),0)/sleepMonth.filter(e=>e.nightHours!=null).length*10)/10 : null;
+      const shortNights = sleepMonth.filter(e=>e.nightHours!=null&&e.nightHours<4).length;
+      const totalWakings = sleepMonth.filter(e=>e.wakings&&e.wakings!=='0').length;
+      const fmtT = t => { if(!t) return '—'; const [h,m]=t.split(':').map(Number); return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?'am':'pm'); };
+      sections += `<div class="report-section"><div class="report-section-title">😴 Sleep Log (${sleepMonth.length} entries)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin-bottom:12px">
+          <div style="background:#F0F4F8;border-radius:8px;padding:10px"><div style="font-size:1.2rem;font-weight:700;color:#0B7A6E;font-family:monospace">${avgNight!=null?avgNight+'h':'—'}</div><div style="font-size:.7rem;color:#8097B3">Avg Night Sleep</div></div>
+          <div style="background:${shortNights>0?'#FFF3D0':'#F0F4F8'};border-radius:8px;padding:10px"><div style="font-size:1.2rem;font-weight:700;color:${shortNights>0?'#C47A00':'#0C1B33'};font-family:monospace">${shortNights}</div><div style="font-size:.7rem;color:#8097B3">Nights &lt;4 hrs</div></div>
+          <div style="background:${totalWakings>0?'#FFF3D0':'#F0F4F8'};border-radius:8px;padding:10px"><div style="font-size:1.2rem;font-weight:700;color:${totalWakings>0?'#C47A00':'#0C1B33'};font-family:monospace">${totalWakings}</div><div style="font-size:.7rem;color:#8097B3">Nights w/ Wakings</div></div>
+        </div>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.78rem">
+          <tr style="background:#F0F4F8"><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Date</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Bedtime</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Wake</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Night Hrs</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Wakings</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Reason</th><th style="padding:6px 8px;text-align:left;color:#526280;font-weight:600">Quality</th></tr>
+          ${sleepMonth.map(e=>{
+            const flag = e.nightHours!=null&&e.nightHours<4;
+            return `<tr style="border-bottom:1px solid #D8E2EE">
+              <td style="padding:5px 8px;color:#0C1B33">${e.date||'—'}</td>
+              <td style="padding:5px 8px;color:#526280">${fmtT(e.bedtime)}</td>
+              <td style="padding:5px 8px;color:#526280">${fmtT(e.wakeTime)}</td>
+              <td style="padding:5px 8px;color:${flag?'#C0392B':'#0C1B33'};font-weight:${flag?'700':'400'}">${e.nightHours!=null?e.nightHours+'h':'—'}</td>
+              <td style="padding:5px 8px;color:#526280">${e.wakings||'—'}</td>
+              <td style="padding:5px 8px;color:#526280">${e.wakingReason||'—'}</td>
+              <td style="padding:5px 8px;color:#526280">${e.quality||'—'}</td>
+            </tr>`;
+          }).join('')}
+        </table></div>
+      </div>`;
+    }
+  }
+
   // Comms
   if(check('rpt-comms')){
     const commsMonth = (D.comms||[]).filter(c=>inMonth(c.dt?.split('T')[0]));
@@ -10783,6 +10821,27 @@ function buildReportEmailText(){
     monthNotes.forEach(([date,note])=>{
       lines.push('  '+date+':');
       lines.push('    '+(typeof note==='string'?note:JSON.stringify(note)).substring(0,120));
+    });
+  }
+
+  // Sleep Log
+  const sleepMonth = (D.sleep||[])
+    .filter(e => (!patientId || String(e.patientId)===String(patientId)) && inMonth(e.date))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  if(sleepMonth.length){
+    const fmtT = t => { if(!t) return '—'; const [h,m]=t.split(':').map(Number); return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?'am':'pm'); };
+    const avgNight = sleepMonth.filter(e=>e.nightHours!=null).length
+      ? Math.round(sleepMonth.filter(e=>e.nightHours!=null).reduce((s,e)=>s+(e.nightHours||0),0)/sleepMonth.filter(e=>e.nightHours!=null).length*10)/10 : null;
+    const shortNights = sleepMonth.filter(e=>e.nightHours!=null&&e.nightHours<4).length;
+    lines.push('\n😴 SLEEP LOG ('+sleepMonth.length+' entries)');
+    lines.push(div);
+    if(avgNight!=null) lines.push('  Avg Night Sleep: '+avgNight+'h  |  Nights <4 hrs: '+shortNights);
+    sleepMonth.forEach(e=>{
+      const flag = e.nightHours!=null&&e.nightHours<4?'  ⚠ <4h':'';
+      lines.push('  '+e.date+' | Bed: '+fmtT(e.bedtime)+' | Wake: '+fmtT(e.wakeTime)+'  |  Night: '+(e.nightHours!=null?e.nightHours+'h':'—')+flag);
+      if(e.wakings&&e.wakings!=='0') lines.push('    Wakings: '+e.wakings+(e.wakingReason?' — '+e.wakingReason:''));
+      if(e.quality) lines.push('    Quality: '+e.quality);
+      if(e.notes)   lines.push('    Notes: '+e.notes.substring(0,80));
     });
   }
 
