@@ -1642,7 +1642,7 @@ body {
   </div>
   <div class="nav-group">
     <div class="nav-label">🗺️ Support & Planning</div>
-    <button class="nav-btn" onclick="navTo('journey',this)"><span class="ni">🗺️</span> Your Journey</button>
+    <button class="nav-btn" onclick="navTo('journey',this)"><span class="ni">🗺️</span> Care Stage Guide</button>
     <button class="nav-btn" onclick="navTo('legalfin',this)"><span class="ni">⚖️</span> Legal & Financial</button>
   </div>
   <div class="nav-group">
@@ -3514,7 +3514,7 @@ body {
     <button class="more-btn" onclick="mobileNavTo('comms')"><span class="more-icon">📞</span>Family Log</button>
     <button id="bnav-nutrition" class="more-btn" onclick="mobileNavTo('intake')"><span class="more-icon">🍽️</span>Diet & Fluids</button>
     <button class="more-btn" onclick="mobileNavTo('toileting')"><span class="more-icon">🚻</span>Toileting</button>
-    <button class="more-btn" onclick="mobileNavTo('adl')"><span class="more-icon">🏃</span>ADL Tracker</button>
+    <button class="more-btn" onclick="mobileNavTo('adl')"><span class="more-icon">🏃</span>Daily Living Tracker</button>
   </div>
 
   <!-- ── Clinical ───────────────────────────────────────────── -->
@@ -3542,7 +3542,7 @@ body {
   <!-- ── Support & Planning ────────────────────────────────── -->
   <div class="more-group-label" style="color:rgba(180,210,255,1)">🗺️ Support & Planning</div>
   <div class="more-grid">
-    <button class="more-btn" style="color:rgba(180,210,255,1)" onclick="mobileNavTo('journey')"><span class="more-icon">🗺️</span>Your Journey</button>
+    <button class="more-btn" style="color:rgba(180,210,255,1)" onclick="mobileNavTo('journey')"><span class="more-icon">🗺️</span>Care Stage Guide</button>
     <button class="more-btn" style="color:rgba(180,210,255,1)" onclick="mobileNavTo('legalfin')"><span class="more-icon">⚖️</span>Legal & Financial</button>
   </div>
 
@@ -4855,9 +4855,9 @@ function renderPlanningCard(){
       <div onclick="navTo('journey')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;background:${stageLabel?'var(--green-tint, rgba(34,197,94,.08))':''}">
         <div style="width:36px;height:36px;border-radius:10px;background:${stageLabel?'var(--green-tint, rgba(34,197,94,.1))':'var(--off-white)'};display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${stageLabel?stageLabel.split(' ')[0]:'🗺️'}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:.83rem;font-weight:700;color:var(--navy)">Your Journey</div>
+          <div style="font-size:.83rem;font-weight:700;color:var(--navy)">Care Stage Guide</div>
           <div style="font-size:.72rem;color:${stageLabel?'#16A34A':'var(--slate-light)'};margin-top:1px">
-            ${stageLabel ? stageLabel.slice(2)+' selected' : 'Tap to select your care stage →'}
+            ${stageLabel ? stageLabel.slice(2)+' selected' : 'What to expect and what to do, stage by stage →'}
           </div>
         </div>
         <div style="font-size:.7rem;color:var(--slate-light)">→</div>
@@ -7246,7 +7246,7 @@ if('serviceWorker' in navigator){
     if(!isRealHost) return;
 
     const swCode = `
-const CACHE = 'tended-pro-v54';
+const CACHE = 'tended-pro-v55';
 const APP_SHELL = [
   'https://flougher.github.io/tended-pro/',
   'https://flougher.github.io/tended-pro/index.html',
@@ -15947,7 +15947,7 @@ function renderJourney(){
     root.innerHTML = `
       <div class="jrny-hero">
         <div class="jrny-hero-title">🗺️ Your Journey</div>
-        <div class="jrny-hero-sub">A stage-by-stage guide through dementia caregiving — from diagnosis to end of life.</div>
+        <div class="jrny-hero-sub">What to expect and what to do, stage by stage — from diagnosis to end of life.</div>
         <div style="margin-top:9px;font-size:.71rem;opacity:.6;line-height:1.4;font-style:italic">Educational guidance only — not medical advice. Every person's journey is different. Work with your care team for decisions specific to your situation.</div>
         <div class="jrny-stage-row">
           ${stageKeys.map(sk=>`<div class="jrny-stage-card${sk===stage?' active':''}" data-stage="${sk}" onclick="jrnySetStage('${sk}')"><div class="jrny-stage-icon">${STAGES[sk].icon}</div><div class="jrny-stage-label">${STAGES[sk].label}</div><div class="jrny-stage-desc">${STAGES[sk].desc}</div></div>`).join('')}
@@ -16568,8 +16568,8 @@ function renderADL(){
 
   root.innerHTML = '<div class="adl-wrap">'
     + '<div class="adl-header">'
-    + '<div><div class="adl-header-title">🏃 ADL Tracker</div>'
-    + '<div class="adl-header-sub">Activities of Daily Living — Katz Index</div></div>'
+    + '<div><div class="adl-header-title">🏃 Daily Living Tracker</div>'
+    + '<div class="adl-header-sub">Activities of Daily Living: how much help is needed with bathing, dressing, eating and more.</div></div>'
     + '</div>'
     + '<div class="adl-action-row">'
     + '<button class="adl-btn-full" onclick="openADLAssess(\'full\',null)">📋 Full Assessment<br><span style="font-size:.72rem;font-weight:400;opacity:.85">All 7 ADLs</span></button>'
