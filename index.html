@@ -3797,8 +3797,8 @@ function renderComfortCare(){
     return !pid || String(e.patientId)===String(pid);
   }).sort(function(a,b){ return (b.dt||"").localeCompare(a.dt||""); });
   if(!entries.length){
-    el.innerHTML = '<div class="empty"><div class="empty-icon">Comfort Care</div>'
-      + '<div class="empty-text">No entries yet. Tap + Log Entry to begin.</div></div>';
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🕊️</div>'
+      + '<div class="empty-text">No comfort care entries yet.<br>Tap + Log Entry to begin daily tracking.</div></div>';
     return;
   }
   el.innerHTML = entries.map(function(e){
@@ -3806,16 +3806,17 @@ function renderComfortCare(){
     var pn = (e.pain !== "" && e.pain !== undefined) ? e.pain+"/10" : "-";
     var cs = e.consciousness || "";
     var br = e.breathing ? " | "+e.breathing : "";
-    var ms = e.measures ? e.measures.substring(0,100)+(e.measures.length>100?"...":"") : "";
+    var ms = e.measures || "";
     return '<div class="incident-card moderate" style="border-left:4px solid #8B5CF6">'
       + '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">'
       + '<div style="font-weight:700;font-size:.88rem;color:var(--navy)">'+dt+' | '+(e.shift||"-")+'</div>'
       + '<div style="font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:20px;background:#F3E8FF;color:#6D28D9">Pain: '+pn+'</div>'
       + '</div>'
       + (cs ? '<div style="font-size:.82rem;color:var(--slate-mid);margin-bottom:4px">'+cs+br+'</div>' : "")
-      + (ms ? '<div style="font-size:.82rem;color:var(--slate-mid);margin-bottom:4px">'+ms+'</div>' : "")
-      + (e.meds ? '<div style="font-size:.8rem;color:var(--slate-light)">'+e.meds+'</div>' : "")
-      + (e.family ? '<div style="font-size:.8rem;color:var(--slate-light)">'+e.family+'</div>' : "")
+      + (ms ? '<div style="font-size:.82rem;color:var(--slate-mid);margin-bottom:4px"><strong>Comfort measures:</strong> '+ms+'</div>' : "")
+      + (e.meds ? '<div style="font-size:.8rem;color:var(--slate-light);margin-bottom:2px"><strong>Medication:</strong> '+e.meds+'</div>' : "")
+      + (e.family ? '<div style="font-size:.8rem;color:var(--slate-light);margin-bottom:2px"><strong>Family present:</strong> '+e.family+'</div>' : "")
+      + (e.notes ? '<div style="font-size:.8rem;color:var(--slate-light);margin-bottom:2px"><strong>Notes:</strong> '+e.notes+'</div>' : "")
       + '<div style="margin-top:8px"><button onclick="deleteComfortCareEntry('+e.id+')"'
       + ' style="font-size:.72rem;padding:3px 10px;background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5;border-radius:6px;cursor:pointer">Delete</button></div>'
       + '</div>';
@@ -11239,6 +11240,21 @@ function buildSampleData(){
         calming:'When overstimulated — move to quiet sunroom. White noise machine helpful at night.',
         communication:'On good days she responds to humor and light conversation about her past as a schoolteacher. Ask her about her favorite students.',
         activities:'Helped fold napkins for dining room — felt purposeful and proud. Completed entire puzzle of country cottage scene.' }
+    ],
+    comfortcare: [
+      { id:18001, patientId:pid, dt:dtAt(0,'09:15'), shift:'AM', pain:'2', consciousness:'Peaceful', breathing:'Normal',
+        measures:'Repositioned with pillow support. Mouth care and lip balm. Played Chopin softly. Warm blanket.',
+        meds:'', family:'Daughter Linda visited and sat with her for an hour.',
+        notes:'Calm morning. Ate a few spoonfuls of applesauce. Smiled when Linda held her hand.' },
+      { id:18002, patientId:pid, dt:dtAt(-1,'15:30'), shift:'PM', pain:'4', consciousness:'Drowsy', breathing:'Shallow',
+        measures:'Gentle hand massage with lavender lotion. Repositioned to left side. Cool cloth on forehead. Lights dimmed.',
+        meds:'Acetaminophen 500mg by mouth at 15:00 for knee discomfort',
+        family:'',
+        notes:'Some stiffness in knees. Settled within 30 minutes after repositioning and medication.' },
+      { id:18003, patientId:pid, dt:dtAt(-2,'21:45'), shift:'Night', pain:'1', consciousness:'Peaceful', breathing:'Normal',
+        measures:'Soft night light. White noise machine on. Rosary placed within reach. Checked every 2 hours.',
+        meds:'', family:'Daughter Linda phoned to say goodnight; staff held the phone to her ear.',
+        notes:'Slept most of the night without distress.' }
     ]
   };
 }
@@ -11538,6 +11554,7 @@ function confirmLoadDemo(){
   D.behaviors = D.behaviors||[]; mergeArr(D.behaviors, sample.behaviors);
   D.toileting = D.toileting||[]; mergeArr(D.toileting, sample.toileting);
   D.vitals    = D.vitals||[];    mergeArr(D.vitals,    sample.vitals||[]);
+  D.comfortcare = D.comfortcare||[]; mergeArr(D.comfortcare, sample.comfortcare||[]);
   D.pain      = D.pain||[];      mergeArr(D.pain,      sample.pain||[]);
   D.creds     = D.creds||[];     mergeArr(D.creds,     sample.creds);
   D.billing   = D.billing||[];   mergeArr(D.billing,   sample.billing);
@@ -11595,6 +11612,7 @@ function confirmClearDemo(){
   D.sundowning = (D.sundowning||[]).filter(notMarg);
   D.wandering  = (D.wandering||[]).filter(notMarg);
   D.memorycare = (D.memorycare||[]).filter(notMarg);
+  D.comfortcare = (D.comfortcare||[]).filter(notMarg);
   D.meds       = (D.meds||[]).filter(notMarg);
   D.triggers   = (D.triggers||[]).filter(notMarg);
   D.billing    = (D.billing||[]).filter(notMarg);
